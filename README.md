@@ -21,3 +21,7 @@ Codex에서 Claude Code에 코딩 작업을 맡기는 플러그인이다. 설치
    - 가상환경(`~/.claude-agent-mcp/venv`)을 만들고 패키지를 설치한다.
    - 명령마다 샌드박스 밖 실행 허용을 물으면 허용한다.
 4. Codex를 다시 시작하고 `/mcp`에서 `claude-agent: connected` 확인
+
+## 업데이트
+
+Codex에서 `$claude-agent:update` 실행 → Codex를 다시 시작
