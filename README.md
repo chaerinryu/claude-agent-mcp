@@ -1,6 +1,6 @@
 # claude-agent-mcp
 
-Codex에서 Claude Code에 코딩 작업을 맡기는 플러그인이다. 설치하면 `claude -p`를 감싼 MCP 서버(`ask_claude` 도구)와 스킬이 Codex에 등록된다.
+Codex에서 Claude Code에 코딩 작업을 맡기는 플러그인이다. 설치하면 `claude -p`를 감싼 MCP 서버(`ask_claude_read`, `ask_claude_edit` 도구)와 스킬이 Codex에 등록된다.
 
 ## 준비
 

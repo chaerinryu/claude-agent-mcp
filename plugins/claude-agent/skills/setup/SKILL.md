@@ -1,7 +1,7 @@
 ---
 name: setup
 description: >
-  claude-agent 플러그인을 설치한 뒤 MCP 서버(ask_claude)가 쓸 가상환경과 패키지를 처음 준비하거나 다시 준비한다.
+  claude-agent 플러그인을 설치한 뒤 MCP 서버(ask_claude_read, ask_claude_edit)가 쓸 가상환경과 패키지를 처음 준비하거나 다시 준비한다.
   "setup", "claude-agent 설치해줘", "MCP 환경 세팅해줘", "설치 다시 해줘"처럼 요청하면 사용한다.
   리뷰·계획·수정 작업 자체에는 사용하지 않는다.
 ---
@@ -27,7 +27,7 @@ Windows 샌드박스는 별도 계정으로 명령을 실행하므로 사용자 
    - `python --version` (샌드박스 밖에서)
    - 샌드박스 밖에서도 없거나 3.10 미만일 때만 Python 3.10 이상을 설치해 달라고 알리고 멈춘다.
 2. **Claude Code**: `claude --version`
-   - 없으면 Claude Code를 설치하고 로그인해 달라고 알리고 멈춘다. `ask_claude`가 이 명령을 실행한다.
+   - 없으면 Claude Code를 설치하고 로그인해 달라고 알리고 멈춘다. MCP 도구가 이 명령을 실행한다.
 3. `<ROOT>/launch.py`, `<ROOT>/requirements.txt`가 있는지 확인한다. 없으면 `<ROOT>`를 잘못 잡은 것이니 찾은 경로를 알리고 멈춘다.
 
 ## 1. 가상환경
@@ -64,7 +64,8 @@ python -m venv "<DATA>/venv"
 사용자에게 다음을 알린다.
 - 준비가 끝났고, **Codex를 다시 시작해야** `claude-agent` 서버가 연결된다. `/mcp`로 확인할 수 있다.
 - 쓸 수 있는 스킬: `claude-review`(리뷰), `claude-plan`(계획), `claude-edit`(파일 수정)
-- `ask_claude`를 호출하면 Claude 사용량이 차감된다.
+- `ask_claude_read`(리뷰·계획)는 바로 실행되고, `ask_claude_edit`(파일 수정)은 호출마다 허용을 묻는다.
+- 호출하면 Claude 사용량이 차감된다.
 
 ## 실패했을 때
 
@@ -76,4 +77,4 @@ python -m venv "<DATA>/venv"
 
 - Python, Claude Code 자체는 설치하지 않는다.
 - `.env`를 만들거나 읽지 않는다.
-- `ask_claude`를 호출하지 않는다.
+- `ask_claude_read`, `ask_claude_edit`을 호출하지 않는다.
