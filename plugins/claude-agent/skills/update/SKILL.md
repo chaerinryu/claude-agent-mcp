@@ -17,10 +17,16 @@ description: >
 - `<DATA>` = 환경변수 `CLAUDE_AGENT_MCP_HOME` 값, 없으면 `~/.claude-agent-mcp`
 - `<VENV_PY>` = Windows는 `<DATA>\venv\Scripts\python.exe`, Mac·Linux는 `<DATA>/venv/bin/python`
 
+**plugin.json은 반드시 아래 명령으로 읽는다.** 파일은 BOM 없는 UTF-8이라, Windows PowerShell 5.1의
+`Get-Content`/`ConvertFrom-Json`으로 읽으면 한글이 깨져 JSON 파싱이 실패한다.
+```
+"<VENV_PY>" -c "import json,sys;print(json.load(open(sys.argv[1],encoding='utf-8'))['version'])" "<plugin.json 경로>"
+```
+
 ## 0. 확인
 
 1. `<VENV_PY>`가 없으면 아직 환경 준비 전이다. `$claude-agent:setup`을 먼저 실행하라고 알리고 멈춘다.
-2. 지금 버전: `<ROOT>/.codex-plugin/plugin.json`의 `version` 값을 읽어 `<OLD>`로 기억한다.
+2. 지금 버전: 위 명령으로 `<ROOT>/.codex-plugin/plugin.json`의 `version` 값을 읽어 `<OLD>`로 기억한다.
 3. 지금 패키지 목록: `<ROOT>/requirements.txt` 내용을 기억해 둔다.
 
 ## 1. 최신 버전 내려받기
@@ -29,7 +35,7 @@ description: >
 codex plugin marketplace upgrade claude-agent-mcp
 ```
 - 출력의 `Installed marketplace root: <MARKET>` 경로를 기억한다.
-- 최신 버전: `<MARKET>/plugins/claude-agent/.codex-plugin/plugin.json`의 `version` 값을 `<NEW>`로 읽는다.
+- 최신 버전: 위 명령으로 `<MARKET>/plugins/claude-agent/.codex-plugin/plugin.json`의 `version` 값을 `<NEW>`로 읽는다.
 - `<NEW>`가 `<OLD>`와 같으면 "이미 최신 버전(<OLD>)입니다"라고 알리고 끝낸다.
 
 ## 2. 플러그인 다시 설치
