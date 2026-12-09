@@ -1,6 +1,6 @@
 {
   "name": "claude-agent",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Codex에서 Claude Code에 코딩 작업(구현·버그 수정·리팩터링·코드 리뷰·구현 계획)을 맡긴다(ask_claude_read, ask_claude_edit MCP 도구). 설치 후 setup 스킬을 한 번 실행한다.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
