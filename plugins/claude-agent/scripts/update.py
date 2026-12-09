@@ -61,6 +61,25 @@ def find_line(text: str, label: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
+def marketplace_root(upgrade_output: str) -> str | None:
+    """마켓플레이스 폴더를 찾는다.
+
+    upgrade가 새 커밋을 받았을 때만 'Installed marketplace root:' 줄을 출력하고,
+    이미 최신이면 출력하지 않는다. 그때는 'codex plugin marketplace list'에서 찾는다.
+    """
+    root = find_line(upgrade_output, "Installed marketplace root:")
+    if root:
+        return root
+    code, out = run_codex("plugin", "marketplace", "list")
+    if code != 0:
+        return None
+    for line in out.splitlines():
+        parts = line.split(None, 1)
+        if len(parts) == 2 and parts[0] == MARKETPLACE:
+            return parts[1].strip()
+    return None
+
+
 def main() -> int:
     # 0. 확인
     if not os.path.isfile(VENV_PY):
@@ -77,9 +96,9 @@ def main() -> int:
         say("마켓플레이스 업그레이드 실패:")
         print(out)
         return 1
-    market = find_line(out, "Installed marketplace root:")
+    market = marketplace_root(out)
     if not market:
-        say("마켓플레이스 경로를 출력에서 찾지 못했습니다:")
+        say("마켓플레이스 경로를 찾지 못했습니다:")
         print(out)
         return 1
     new = read_version(os.path.join(market, "plugins", PLUGIN))
