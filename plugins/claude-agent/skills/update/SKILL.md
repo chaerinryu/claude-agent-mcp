@@ -30,4 +30,4 @@ python "<ROOT>/scripts/update.py"
 
 - 실패했을 때 다른 방법(스크립트 단계를 PowerShell로 다시 짜기 등)을 임의로 시도하지 않는다.
 - `codex app-server daemon stop`을 실행하지 않는다. 이 스킬을 실행하고 있는 Codex가 종료된다.
-- `ask_claude_read`, `ask_claude_edit`을 호출하지 않는다.
+- Claude 분장 도구를 호출하지 않는다.

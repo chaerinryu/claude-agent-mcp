@@ -86,7 +86,13 @@ def install_packages() -> bool:
         say("패키지 설치에 실패했습니다. 위 오류 메시지를 확인하세요.")
         return False
     proc = subprocess.run(
-        [VENV_PY, "-c", "import mcp.server.mcpserver, importlib.metadata as m; print(m.version('mcp'))"],
+        [
+            VENV_PY,
+            "-c",
+            "import mcp.server.mcpserver, pptx, docx, openpyxl, matplotlib, importlib.metadata as m; "
+            "print(', '.join(f'{p} {m.version(p)}' for p in "
+            "('mcp', 'python-pptx', 'python-docx', 'openpyxl', 'matplotlib')))",
+        ],
         capture_output=True,
         text=True,
     )
@@ -94,7 +100,7 @@ def install_packages() -> bool:
         say("패키지를 불러오지 못했습니다:")
         print(proc.stderr.strip()[-2000:])
         return False
-    say(f"mcp {proc.stdout.strip()} 설치 확인")
+    say(f"설치 확인: {proc.stdout.strip()}")
     return True
 
 

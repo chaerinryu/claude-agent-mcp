@@ -6,11 +6,14 @@
       "cwd": ".",
       "startup_timeout_sec": 30,
       "tool_timeout_sec": 1800,
-      "default_tools_approval_mode": "approve",
+      "default_tools_approval_mode": "prompt",
       "tools": {
-        "ask_claude_edit": {
-          "approval_mode": "prompt"
-        }
+        "claude_explain": { "approval_mode": "approve" },
+        "claude_review": { "approval_mode": "approve" },
+        "claude_ideate": { "approval_mode": "approve" },
+        "claude_design": { "approval_mode": "prompt" },
+        "claude_write": { "approval_mode": "prompt" },
+        "ask_claude": { "approval_mode": "prompt" }
       }
     }
   }

@@ -1,9 +1,9 @@
 ---
 name: setup
 description: >
-  claude-agent 플러그인을 설치한 뒤 MCP 서버(ask_claude_read, ask_claude_edit)가 쓸 가상환경과 패키지를 처음 준비하거나 다시 준비한다.
+  claude-agent 플러그인을 설치한 뒤 MCP 서버(Claude 분장 도구)가 쓸 가상환경과 패키지를 처음 준비하거나 다시 준비한다.
   "setup", "claude-agent 설치해줘", "MCP 환경 세팅해줘", "설치 다시 해줘"처럼 요청하면 사용한다.
-  업데이트에는 update 를, 리뷰·계획·수정 작업에는 각 스킬을 쓴다.
+  업데이트에는 update 를, 작업 분장에는 work-division 을 쓴다.
 ---
 
 # claude-agent 환경 준비
@@ -31,12 +31,12 @@ python "<ROOT>/scripts/setup.py"
 - 종료 코드 1: 실패. 출력 내용을 그대로 알린다.
 
 준비가 끝나면 다음도 알린다.
-- 쓸 수 있는 스킬: `claude-review`(리뷰), `claude-plan`(계획), `claude-edit`(파일 수정), `update`(업데이트)
-- `ask_claude_read`(리뷰·계획)는 바로 실행되고, `ask_claude_edit`(파일 수정)은 호출마다 허용을 묻는다. 호출하면 Claude 사용량이 차감된다.
+- 쓸 수 있는 스킬: `work-division`(Codex↔Claude 작업 분장), `update`(업데이트)
+- 읽기 도구(`claude_explain`, `claude_review`, `claude_ideate`)는 바로 실행되고, 수정 도구(`claude_design`, `claude_write`, `ask_claude`)는 호출마다 허용을 묻는다. 호출하면 Claude 사용량이 차감된다.
 
 ## 하지 않는 것
 
 - 실패했을 때 다른 설치 방법(전역 pip 설치, 다른 Python 사용, 스크립트 단계를 PowerShell로 다시 짜기 등)을 임의로 시도하지 않는다.
 - Python, Claude Code 자체는 설치하지 않는다.
 - `.env`를 만들거나 읽지 않는다.
-- `ask_claude_read`, `ask_claude_edit`을 호출하지 않는다.
+- Claude 분장 도구를 호출하지 않는다.

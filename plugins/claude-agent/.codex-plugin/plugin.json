@@ -1,12 +1,12 @@
 {
   "name": "claude-agent",
-  "version": "0.1.7",
-  "description": "Codex에서 Claude Code에 코딩 작업(구현·버그 수정·리팩터링·코드 리뷰·구현 계획)을 맡긴다(ask_claude_read, ask_claude_edit MCP 도구). 설치 후 setup 스킬을 한 번 실행한다.",
+  "version": "0.2.0",
+  "description": "Codex와 Claude Code가 작업을 나눠 맡는다. Codex는 계산·실행·구현·파일 제작을, Claude는 설명·검토·구상·설계·글쓰기를 맡는다(work-division 스킬, claude_explain·claude_review·claude_ideate·claude_design·claude_write·ask_claude MCP 도구). 설치 후 setup 스킬을 한 번 실행한다.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Claude Agent",
-    "shortDescription": "Claude Code에 코딩 작업 맡기기",
-    "category": "Developer Tools"
+    "shortDescription": "Codex↔Claude 작업 분장",
+    "category": "Productivity"
   }
 }
