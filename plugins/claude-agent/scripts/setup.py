@@ -19,6 +19,10 @@ import shutil
 import subprocess
 import sys
 
+# Codex는 출력을 UTF-8로 읽는다. Windows에서 파이프 출력은 기본이 CP949라 한글이 깨지므로 고정한다.
+for _stream in (sys.stdout, sys.stderr):
+    _stream.reconfigure(encoding="utf-8", errors="replace")
+
 SERVER_NAME = "claude-agent"
 MIN_PYTHON = (3, 10)
 

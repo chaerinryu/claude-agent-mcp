@@ -14,6 +14,9 @@ import os
 import subprocess
 import sys
 
+# Codex는 서버 로그(stderr)를 UTF-8로 읽는다. Windows 기본(CP949)이면 한글 안내가 깨지므로 고정한다.
+sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 HOME = os.environ.get("CLAUDE_AGENT_MCP_HOME") or os.path.join(
     os.path.expanduser("~"), ".claude-agent-mcp"
 )

@@ -15,6 +15,10 @@ import shutil
 import subprocess
 import sys
 
+# Codex는 출력을 UTF-8로 읽는다. Windows에서 파이프 출력은 기본이 CP949라 한글이 깨지므로 고정한다.
+for _stream in (sys.stdout, sys.stderr):
+    _stream.reconfigure(encoding="utf-8", errors="replace")
+
 MARKETPLACE = "claude-agent-mcp"
 PLUGIN = "claude-agent"
 
@@ -39,12 +43,47 @@ def read_version(plugin_dir: str) -> str:
         return json.load(f)["version"]
 
 
-def read_text(path: str) -> str | None:
-    try:
-        with open(path, encoding="utf-8") as f:
-            return f.read()
-    except OSError:
-        return None
+# 서버와 Claude의 python이 쓰는 패키지: 불러올 이름 → pip 이름
+REQUIRED_MODULES = {
+    "mcp.server.mcpserver": "mcp",
+    "pptx": "python-pptx",
+    "docx": "python-docx",
+    "openpyxl": "openpyxl",
+    "matplotlib": "matplotlib",
+}
+
+
+def missing_packages() -> list[str]:
+    """가상환경에서 불러오지 못하는 패키지의 pip 이름 목록."""
+    code = (
+        "import importlib, sys\n"
+        f"mods = {REQUIRED_MODULES!r}\n"
+        "for m, p in mods.items():\n"
+        "    try:\n"
+        "        importlib.import_module(m)\n"
+        "    except Exception:\n"
+        "        print(p)\n"
+    )
+    proc = subprocess.run([VENV_PY, "-c", code], capture_output=True, text=True)
+    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+
+
+def ensure_packages(req_path: str) -> bool:
+    """빠진 패키지가 있으면 requirements.txt로 설치하고 다시 확인한다."""
+    missing = missing_packages()
+    if not missing:
+        say("패키지 확인: 모두 설치되어 있습니다.")
+        return True
+    say(f"빠진 패키지: {', '.join(missing)} → 설치합니다.")
+    proc = subprocess.run(
+        [VENV_PY, "-m", "pip", "install", "--disable-pip-version-check", "-q", "-r", req_path]
+    )
+    still = missing_packages()
+    if proc.returncode != 0 or still:
+        say(f"패키지 설치 실패: {', '.join(still) or '위 오류 확인'}. Codex를 종료한 뒤 $claude-agent:setup 을 다시 실행하세요.")
+        return False
+    say("패키지 설치 완료.")
+    return True
 
 
 def run_codex(*args: str) -> tuple[int, str]:
@@ -87,7 +126,6 @@ def main() -> int:
         say("$claude-agent:setup 을 먼저 실행하세요.")
         return 1
     old = read_version(ROOT)
-    old_req = read_text(os.path.join(ROOT, "requirements.txt"))
     say(f"현재 버전: {old}")
 
     # 1. 최신 버전 내려받기
@@ -101,10 +139,11 @@ def main() -> int:
         say("마켓플레이스 경로를 찾지 못했습니다:")
         print(out)
         return 1
-    new = read_version(os.path.join(market, "plugins", PLUGIN))
+    market_plugin = os.path.join(market, "plugins", PLUGIN)
+    new = read_version(market_plugin)
     if new == old:
         say(f"이미 최신 버전({old})입니다.")
-        return 0
+        return 0 if ensure_packages(os.path.join(ROOT, "requirements.txt")) else 1
     say(f"새 버전: {new}")
 
     # 2. 플러그인 다시 설치
@@ -119,18 +158,14 @@ def main() -> int:
         say("플러그인 설치 실패:")
         print(out)
         return 1
-    new_root = find_line(out, "Installed plugin root:") or ""
-
-    # 3. 패키지 확인 (requirements.txt가 바뀐 경우만)
-    new_req = read_text(os.path.join(new_root, "requirements.txt")) if new_root else None
-    if new_req is not None and new_req != old_req:
-        say("requirements.txt가 바뀌어 패키지를 다시 설치합니다.")
-        proc = subprocess.run(
-            [VENV_PY, "-m", "pip", "install", "-r", os.path.join(new_root, "requirements.txt")]
-        )
-        if proc.returncode != 0:
-            say("패키지 설치 실패. Codex를 종료한 뒤 $claude-agent:setup 을 다시 실행하세요.")
-            return 1
+    # 3. 패키지 확인: 실제로 불러와 보고 빠진 것만 설치한다.
+    #    새 플러그인 경로를 출력에서 못 찾으면 같은 버전인 마켓플레이스 폴더의 requirements.txt를 쓴다.
+    new_root = find_line(out, "Installed plugin root:") or market_plugin
+    req = os.path.join(new_root, "requirements.txt")
+    if not os.path.isfile(req):
+        req = os.path.join(market_plugin, "requirements.txt")
+    if not ensure_packages(req):
+        return 1
 
     # 4. 완료
     say(f"{old} → {new} 업데이트 완료. Codex를 다시 시작해야 적용됩니다.")
