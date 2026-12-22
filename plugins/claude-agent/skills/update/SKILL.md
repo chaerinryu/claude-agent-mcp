@@ -3,7 +3,7 @@ name: update
 description: >
   claude-agent 플러그인을 GitHub의 최신 버전으로 업데이트한다.
   "update", "claude-agent 업데이트해줘", "플러그인 최신으로 바꿔줘"처럼 요청하면 사용한다.
-  처음 설치·환경 준비에는 setup 을, 리뷰·계획·수정 작업에는 각 스킬을 쓴다.
+  처음 설치·환경 준비에는 setup 을, Codex↔Claude 작업 분장에는 work-division 을 쓴다.
 ---
 
 # claude-agent 업데이트

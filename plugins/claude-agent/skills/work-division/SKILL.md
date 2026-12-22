@@ -1,10 +1,9 @@
 ---
 name: work-division
 description: >
-  Codex와 Claude Code의 작업 분장표. 보고서·PPT·글쓰기·논문 읽기·설계·디버깅·코드 검토·실험 데이터 해석·아이디어 구상처럼
-  CFD·FEA 해석 검토·해석 결과 해석, 연료전지·수전해 성능 분석, 열관리 계산, 3D 모델·도면, 학회 논문,
-  AutoCAD·Inventor·ANSYS·MATLAB 작업처럼
-  Claude가 맡으면 좋은 몫이 있는 작업을 받았을 때, 어느 부분을 Codex가 직접 하고 어느 부분을 Claude 도구로 넘길지 정한다.
+  Codex와 Claude Code의 작업 분장표. 보고서·PPT·글쓰기·논문 읽기·설계·디버깅·코드 검토·실험 데이터 해석·아이디어 구상,
+  CFD·FEA 해석 검토와 결과 해석, 연료전지·수전해 성능 분석, 열관리 계산, 3D 모델·도면, 학회 논문,
+  AutoCAD·Inventor·ANSYS·MATLAB 작업처럼 Claude가 맡으면 좋은 몫이 있는 작업을 받았을 때, 어느 부분을 Codex가 직접 하고 어느 부분을 Claude 도구로 넘길지 정한다.
   "클로드랑 나눠서 해줘", "분장해서 진행해줘", "work-division" 요청에도 사용한다.
 ---
 
