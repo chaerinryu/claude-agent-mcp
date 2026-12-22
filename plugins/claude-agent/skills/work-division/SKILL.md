@@ -120,7 +120,13 @@ Codex는 계산·실행·구현·파일 제작을, Claude는 설명·검토·구
 
 ## 도구 호출 공통
 
-- `cwd`: 작업 폴더의 절대 경로. `files`: 관련 파일 경로 목록.
+- 인자
+  - `prompt`: 맡길 내용. 대상·목적과 Codex가 낸 결과(수치·로그·출력)를 함께 적는다.
+  - `cwd`: 작업 폴더의 절대 경로. Claude는 이 안의 파일만 다룬다.
+  - `files`: 관련 파일 경로 목록(선택).
+  - `resume`: 같은 작업을 이어갈 때 앞 호출의 `session_id`(선택).
+  - `model`: `fable`·`opus`·`sonnet`·`haiku` 또는 전체 이름(선택). 비우면 위 "모델 선택"의 기본 모델.
+  - `timeout_sec`: 제한 시간(초). 기본 900, 최대 1800.
 - 읽기 도구(`claude_explain`, `claude_review`, `claude_ideate`)는 바로 실행된다. 수정 도구(`claude_design`, `claude_write`, `ask_claude`)는 호출마다 사용자 허용을 묻는다.
 - 결과의 `file_changes`로 바뀐 파일을 확인하고, `deleted`에 항목이 있거나 `warning`이 있으면 사용자에게 강조해서 알린다.
 - 사용자에게 보고할 때 어느 부분을 Codex가 했고 어느 부분을 Claude가 했는지 한 줄로 밝힌다.

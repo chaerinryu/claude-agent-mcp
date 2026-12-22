@@ -90,55 +90,11 @@ SYSTEM_RULES = """\
 """
 
 ROLE_PROMPTS = {
-    "explain": """\
-[역할: 해석·설명]
-수식·계산 결과·데이터·문헌의 의미를 사람이 이해할 수 있게 풀어 쓴다.
-- 풀이: 각 단계를 왜 그렇게 하는지 논리와 과정을 설명한다.
-- 공학 계산: 결과가 물리적으로 무엇을 뜻하는지, 단위·크기가 타당한지 해석한다.
-- 실험 데이터: 결과를 해석하고 고찰(원인, 한계, 오차 요인, 시사점)을 쓴다.
-- 논문·긴 자료: 핵심을 요약하고, 여러 자료면 공통점·차이점을 비교한다.
-- 해석 결과(CFD·FEA·열관리·전기화학): 유동·응력·열전달·반응 현상을 물리적으로 설명하고, 무차원수와 가정(경계조건, 모델)의 영향을 짚는다.
-계산을 새로 하지 말고, Codex가 준 수치·결과를 근거로 설명한다. 수치가 이상해 보이면 따로 지적한다.
-""",
-    "review": """\
-[역할: 검토]
-대상의 논리와 방식을 검토한다. 고치지 않고 의견만 낸다.
-- 알고리즘·코드·스크립트: 설계 결함, 경계 조건, 오류 가능성, 더 나은 구조
-- 계산 방식(엑셀 수식 등): 계산 논리가 목적에 맞는지, 참조·단위·누락 오류
-- 디버깅: 증상·로그를 근거로 오류 원인을 추론하고, 확인 방법과 수정 방향을 제시
-- 결과물 검수: 논리적 모순, 누락, 근거 없는 주장, 결론과 본문의 불일치
-- 해석 설정(CFD·FEA): 물리 모델·난류 모델·경계조건·격자·수렴 기준·재료 물성이 목적에 맞는지, 격자 독립성·검증(V&V)이 충분한지
-- 공학 계산: 단위·차원 일관성, 가정의 타당성, 물성값·상관식의 적용 범위, 에너지·질량 수지
-[결과 형식] 문제를 심각도 순으로, 위치(파일·줄·슬라이드·셀)와 근거, 수정 제안을 함께 쓴다. 확실하지 않은 지적은 따로 표시한다.
-""",
-    "ideate": """\
-[역할: 아이디어 구상]
-주어진 목표에 대해 서로 다른 접근법을 여러 개(보통 3~5개) 제안한다.
-- 접근법마다 핵심 아이디어, 장점, 단점·위험, 필요한 자원을 쓴다.
-- 서로 겹치지 않게, 보수적인 안부터 과감한 안까지 폭넓게 낸다.
-- 마지막에 상황별 추천과, Codex가 구현 가능성을 확인해야 할 점을 적는다.
-""",
-    "design": """\
-[역할: 설계]
-구조를 분석하고 설계한다. 필요하면 설계 문서나 코드 구조를 파일로 직접 만들고 고친다.
-- 코드: 모듈·클래스·함수 구조, 책임 분리, 인터페이스, 개선할 구조
-- 대규모 프로젝트: 전체 구조 분석, 구성 요소와 관계, 데이터 흐름, 단계별 구현 순서
-- 웹사이트: 화면 구성, UI 디자인 방향, 페이지·컴포넌트 구조
-- 자동화 스크립트: 처리 흐름, 입력·출력, 예외 상황, 안전장치
-- 해석·설계 자동화: ANSYS(APDL, Workbench, Fluent 저널, PyAnsys), AutoCAD(AutoLISP, 스크립트), Inventor(iLogic, API), MATLAB 스크립트와 DOE·후처리 파이프라인의 구조, 파라미터·입출력 정의
-- 3D 모델·도면: 설계 의도, 요구사항·제약, 파라미터 구조. 실제 모델링·도면 출력은 Codex가 한다
-기능 구현과 테스트는 Codex가 한다. Codex가 그대로 구현할 수 있게 파일·함수 단위로 구체적으로 쓴다.
-""",
-    "write": """\
-[역할: 글쓰기·교정]
-글의 구성과 문장을 다듬는다. 대상 파일을 직접 고치거나 새로 쓴다.
-- 보고서: 문장 구성, 논리 전개, 단락 흐름
-- 자연스러운 글: 문체를 대상 독자에 맞추고 퇴고한다
-- PPT: 스토리 구성과 발표 흐름(슬라이드 순서, 슬라이드별 핵심 메시지, 발표 멘트)
-- PDF·문서: 내용 구성과 교정(오탈자, 용어 통일, 중복·누락)
-- 논문·연구 보고서: 서론의 연구 공백, 방법·결과·고찰의 논리, 기호·단위·용어 통일, 학술 문체(LaTeX면 .tex를 직접 고친다)
-수치·데이터는 바꾸지 않는다. 레이아웃·도표 제작은 Codex가 하므로, 필요한 도표는 내용과 위치만 지정한다.
-""",
+    "explain": "[역할: 해석·설명] 결과·풀이·문헌의 의미를 설명한다. 계산을 새로 하지 말고 받은 수치를 근거로 하며, 이상한 수치는 따로 지적한다.\n",
+    "review": "[역할: 검토] 고치지 않고 의견만 낸다. 문제를 심각도 순으로 위치·근거·수정 제안과 함께 쓰고, 불확실한 지적은 표시한다.\n",
+    "ideate": "[역할: 아이디어] 서로 다른 접근법 3~5개를 장점·단점·필요 자원과 함께 내고, 상황별 추천으로 마무리한다.\n",
+    "design": "[역할: 설계] 구조를 설계하고 필요하면 설계 문서·코드 골격을 파일로 만든다. 구현·테스트는 Codex가 하니 파일·함수 단위로 구체적으로 쓴다.\n",
+    "write": "[역할: 글쓰기] 글의 구성과 문장을 다듬어 파일을 직접 고친다. 수치·데이터는 바꾸지 않고, 도표는 내용과 위치만 지정한다.\n",
     "free": "",
 }
 
@@ -284,92 +240,41 @@ async def _run(
     return result
 
 
-ARGS_DOC = """
-    Args:
-        prompt: 맡길 내용. 대상, 목적, 대상 독자, Codex가 이미 한 작업의 결과(수치·로그·출력)를 구체적으로 적는다.
-        cwd: 작업 폴더(절대 경로). Claude는 이 폴더 안 파일만 다룬다.
-        files: 관련 파일 경로 목록(선택). PPT·Word·Excel·PDF·이미지·코드 모두 가능.
-        resume: 이어갈 이전 Claude 세션 ID. 같은 작업을 이어갈 때 앞 호출의 session_id를 넣는다.
-        timeout_sec: 제한 시간(초). 기본 900, 최대 1800.
-        model: 쓸 Claude 모델(선택). fable(가장 강력·고비용), opus, sonnet, haiku(가장 저렴) 또는 전체 이름.
-            비우면 도구의 기본 모델을 쓴다.
-"""
+# 도구의 쓰임새·인자·모델 선택은 work-division 스킬에 있다. 설명은 Codex의 모든 요청에 붙으므로 짧게 둔다.
 
-
-def _doc(text: str) -> str:
-    return text + ARGS_DOC
-
-
-@mcp.tool(description=_doc("""\
-[Claude 담당: 해석·설명] 파일을 바꾸지 않는다. 자동 허용.
-수학 풀이의 논리·과정 설명, 공학 계산의 물리적 의미 해석, 실험 데이터 결과 해석·고찰,
-논문·긴 자료의 요약·비교, CFD·FEA·열관리·전기화학(분극곡선·EIS) 해석 결과의 물리적 해석을 맡긴다.
-계산·수치 검증·통계 분석·후처리는 Codex가 먼저 하고 그 결과를 prompt에 넣는다.
-기본 모델 opus. 단순 요약·대량 정리는 sonnet이나 haiku로 낮춘다.
-"""))
-async def claude_explain(prompt: str, cwd: str, files: list[str] | None = None,
-                         resume: str | None = None, timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
+@mcp.tool(description="[해석·설명] Claude가 결과·풀이·문헌을 해석하고 설명한다. 파일 수정 안 함.")
+async def claude_explain(prompt: str, cwd: str, files: list[str] | None = None, resume: str | None = None,
+                         timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
     return await _run("explain", "read", prompt, cwd, files, resume, timeout_sec, model)
 
 
-@mcp.tool(description=_doc("""\
-[Claude 담당: 검토] 파일을 바꾸지 않는다. 자동 허용.
-MATLAB 알고리즘·코드 검토, ANSYS APDL·저널 검토, AutoLISP·iLogic 매크로 검토, 계산 방식 검토(엑셀 수식), 자동화 스크립트 검토, 디버깅 오류 원인 추론,
-결과물의 논리적 모순·누락 검토, CFD·FEA 해석 설정(물리 모델·경계조건·격자·수렴) 검토,
-격자 독립성·V&V 계획 검토, 공학 계산의 단위·가정·물성 적용 범위 검토, 도면·형상 이미지 검토를 맡긴다.
-결과는 심각도 순 지적과 수정 제안이다.
-수치·실행 결과 검증과 실제 수정은 Codex가 한다(글 수정은 claude_write로 넘길 수 있다).
-기본 모델 opus. 중요한 해석·설계 검토는 fable로 올릴 수 있다.
-"""))
-async def claude_review(prompt: str, cwd: str, files: list[str] | None = None,
-                        resume: str | None = None, timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
+@mcp.tool(description="[검토] Claude가 검토 의견을 낸다. 파일 수정 안 함.")
+async def claude_review(prompt: str, cwd: str, files: list[str] | None = None, resume: str | None = None,
+                        timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
     return await _run("review", "read", prompt, cwd, files, resume, timeout_sec, model)
 
 
-@mcp.tool(description=_doc("""\
-[Claude 담당: 아이디어 구상] 파일을 바꾸지 않는다. 자동 허용.
-목표에 대한 다양한 접근법 제안(연구 방향, 해석 전략, DOE 인자 선정, 설계 개선안)을 맡긴다.
-구현 가능성 분석은 Codex가 한다. 기본 모델 opus.
-"""))
-async def claude_ideate(prompt: str, cwd: str, files: list[str] | None = None,
-                        resume: str | None = None, timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
+@mcp.tool(description="[아이디어] Claude가 여러 접근법을 제안한다. 파일 수정 안 함.")
+async def claude_ideate(prompt: str, cwd: str, files: list[str] | None = None, resume: str | None = None,
+                        timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
     return await _run("ideate", "read", prompt, cwd, files, resume, timeout_sec, model)
 
 
-@mcp.tool(description=_doc("""\
-[Claude 담당: 설계] 파일을 직접 만들고 고친다. 호출마다 허용을 묻는다.
-Python 등 코드 설계·구조 개선, 대규모 프로젝트의 전체 구조 분석·설계, 웹사이트 UI 디자인·구조 설계,
-자동화 스크립트 설계, 해석·CAD 자동화(ANSYS APDL·Workbench·Fluent, AutoCAD AutoLISP, Inventor iLogic, MATLAB, DOE·후처리 파이프라인) 설계,
-3D 모델·도면의 설계 의도·요구사항·파라미터 구조 정리를 맡긴다.
-기능 구현·테스트·동작 검증, 실제 3D 모델링·도면 출력은 Codex가 한다.
-기본 모델 opus. 아주 크고 어려운 설계는 fable로 올릴 수 있다.
-결과의 file_changes로 만든·고친 파일을 확인한다.
-"""))
-async def claude_design(prompt: str, cwd: str, files: list[str] | None = None,
-                        resume: str | None = None, timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
+@mcp.tool(description="[설계] Claude가 구조를 설계하고 파일을 직접 고친다.")
+async def claude_design(prompt: str, cwd: str, files: list[str] | None = None, resume: str | None = None,
+                        timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
     return await _run("design", "edit", prompt, cwd, files, resume, timeout_sec, model)
 
 
-@mcp.tool(description=_doc("""\
-[Claude 담당: 글쓰기·교정] 파일을 직접 만들고 고친다(.md·.docx·.pptx 등). 호출마다 허용을 묻는다.
-보고서의 문장 구성·논리 전개, 자연스러운 글의 문체 조절·퇴고, PPT 스토리 구성·발표 흐름,
-PDF·문서의 내용 구성·교정, 학회 논문·연구 보고서(LaTeX 포함)의 구성·학술 문체를 맡긴다.
-데이터 정리·도표·레이아웃·실제 파일 제작은 Codex가 한다.
-기본 모델 sonnet. 학회 논문·대외 보고서처럼 논리가 중요한 글은 opus로 올린다.
-결과의 file_changes로 만든·고친 파일을 확인한다.
-"""))
-async def claude_write(prompt: str, cwd: str, files: list[str] | None = None,
-                       resume: str | None = None, timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
+@mcp.tool(description="[글쓰기] Claude가 글을 쓰고 교정하며 파일을 직접 고친다.")
+async def claude_write(prompt: str, cwd: str, files: list[str] | None = None, resume: str | None = None,
+                       timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
     return await _run("write", "edit", prompt, cwd, files, resume, timeout_sec, model)
 
 
-@mcp.tool(description=_doc("""\
-[그 밖의 요청] 파일을 직접 만들고 고친다. 호출마다 허용을 묻는다.
-분장표의 다른 도구에 맞지 않는 요청을 Claude Code에 자유롭게 맡긴다. 기본 모델 opus.
-결과의 file_changes로 만든·고친 파일을 확인한다.
-"""))
-async def ask_claude(prompt: str, cwd: str, files: list[str] | None = None,
-                     resume: str | None = None, timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
+@mcp.tool(description="[그 밖의 요청] Claude에 자유롭게 맡긴다. 파일을 직접 고칠 수 있다.")
+async def ask_claude(prompt: str, cwd: str, files: list[str] | None = None, resume: str | None = None,
+                     timeout_sec: int = DEFAULT_TIMEOUT_SEC, model: str | None = None) -> dict:
     return await _run("free", "edit", prompt, cwd, files, resume, timeout_sec, model)
 
 
