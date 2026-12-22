@@ -21,7 +21,10 @@ Claude 실행 조건
   - Bash는 'python ...' 명령만 자동 허용, 나머지는 자동 거부(--permission-prompts none)
   - python은 플러그인 가상환경의 것(python-pptx, python-docx, openpyxl, matplotlib)
   - 읽기 도구는 Edit·Write가 없고 "파일을 바꾸지 않는다" 규칙을 받는다. Python으로 쓰는 것까지
-    막지는 못하므로 결과의 file_changes로 확인한다.
+    막지는 못한다(PPT·Word를 읽게 하려고 감수한 위험). 변경 확인은 Codex가 git으로 한다.
+  - cwd는 드라이브 루트·홈 폴더와 그 상위·시스템 폴더·인증/설정 폴더를 거부한다(_check_cwd).
+    환경변수 CLAUDE_AGENT_MCP_ALLOWED_ROOTS(경로를 os.pathsep으로 구분)를 두면 그 안만 허용한다.
+  - 시간 초과 때 Claude가 띄운 하위 프로세스까지 함께 종료한다.
 """
 
 from __future__ import annotations
@@ -31,6 +34,8 @@ import json
 import os
 import re
 import shutil
+import signal
+import subprocess
 import time
 
 from mcp.server.mcpserver import MCPServer
@@ -74,8 +79,13 @@ DATA = os.environ.get("CLAUDE_AGENT_MCP_HOME") or os.path.join(
 )
 VENV_BIN = os.path.join(DATA, "venv", "Scripts" if os.name == "nt" else "bin")
 
-SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".idea", ".vscode"}
-MAX_SNAPSHOT_FILES = 20000
+HOME_DIR = os.path.expanduser("~")
+# 홈 폴더 아래에서 작업 폴더로 쓰면 안 되는 곳(인증 정보·도구 설정)
+SENSITIVE_HOME_DIRS = (
+    ".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker", ".config",
+    ".codex", ".claude", ".claude-agent-mcp", "AppData",
+)
+ALLOWED_ROOTS_ENV = "CLAUDE_AGENT_MCP_ALLOWED_ROOTS"
 
 SYSTEM_RULES = """\
 [작업 규칙]
@@ -106,31 +116,69 @@ def _claude_bin() -> str:
     return path
 
 
-def _snapshot(root: str) -> dict[str, tuple[float, int]] | None:
-    """root 아래 파일의 (수정 시각, 크기)를 모은다. 너무 많으면 None."""
-    snap: dict[str, tuple[float, int]] = {}
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-        for name in filenames:
-            path = os.path.join(dirpath, name)
-            try:
-                st = os.stat(path)
-            except OSError:
-                continue
-            snap[os.path.relpath(path, root)] = (st.st_mtime, st.st_size)
-            if len(snap) > MAX_SNAPSHOT_FILES:
-                return None
-    return snap
+def _norm(path: str) -> str:
+    return os.path.normcase(os.path.realpath(path))
 
 
-def _diff(before: dict | None, after: dict | None) -> dict | None:
-    if before is None or after is None:
-        return None
-    return {
-        "created": sorted(p for p in after if p not in before),
-        "modified": sorted(p for p in after if p in before and after[p] != before[p]),
-        "deleted": sorted(p for p in before if p not in after),
-    }
+def _inside(path: str, root: str) -> bool:
+    """path가 root와 같거나 그 아래인지(둘 다 _norm 된 값)."""
+    try:
+        return os.path.commonpath([path, root]) == root
+    except ValueError:  # 다른 드라이브
+        return False
+
+
+def _system_dirs() -> list[str]:
+    if os.name == "nt":
+        names = ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")
+        return [os.environ[n] for n in names if os.environ.get(n)]
+    return ["/bin", "/boot", "/dev", "/etc", "/lib", "/proc", "/sbin", "/sys", "/usr", "/var",
+            "/System", "/Library", "/Applications"]
+
+
+def _check_cwd(cwd: str) -> str | None:
+    """작업 폴더로 쓸 수 없으면 이유를, 괜찮으면 None을 돌려준다."""
+    p = _norm(cwd)
+    home = _norm(HOME_DIR)
+    if os.path.dirname(p) == p:
+        return "드라이브 루트는 작업 폴더로 쓸 수 없습니다."
+    if _inside(home, p):
+        return "홈 폴더나 그 상위 폴더는 작업 폴더로 쓸 수 없습니다. 작업할 하위 폴더를 지정하세요."
+    for d in _system_dirs():
+        if _inside(p, _norm(d)):
+            return f"시스템 폴더는 작업 폴더로 쓸 수 없습니다: {d}"
+    for name in SENSITIVE_HOME_DIRS:
+        if _inside(p, _norm(os.path.join(HOME_DIR, name))):
+            return f"인증·설정 폴더는 작업 폴더로 쓸 수 없습니다: ~/{name}"
+    if _inside(p, _norm(DATA)):
+        return "플러그인 데이터 폴더는 작업 폴더로 쓸 수 없습니다."
+    allowed = [r for r in os.environ.get(ALLOWED_ROOTS_ENV, "").split(os.pathsep) if r.strip()]
+    if allowed and not any(_inside(p, _norm(r)) for r in allowed):
+        return f"허용된 폴더({ALLOWED_ROOTS_ENV}) 밖입니다."
+    return None
+
+
+async def _kill_tree(proc: asyncio.subprocess.Process) -> None:
+    """Claude와 그가 띄운 하위 프로세스(python 등)를 함께 종료한다."""
+    if proc.returncode is not None:
+        return
+    if os.name == "nt":
+        killer = await asyncio.create_subprocess_exec(
+            "taskkill", "/T", "/F", "/PID", str(proc.pid),
+            stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+        )
+        await killer.wait()
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    if proc.returncode is None:
+        try:
+            proc.kill()
+        except ProcessLookupError:
+            pass
+    await proc.wait()
 
 
 async def _run(
@@ -155,6 +203,9 @@ async def _run(
     cwd = os.path.abspath(os.path.expanduser(cwd))
     if not os.path.isdir(cwd):
         return {"is_error": True, "error": f"작업 폴더가 없습니다: {cwd}"}
+    reason = _check_cwd(cwd)
+    if reason:
+        return {"is_error": True, "error": f"{reason} ({cwd})"}
     timeout = max(60, min(int(timeout_sec), MAX_TIMEOUT_SEC))
     prof = PROFILES[profile]
 
@@ -183,8 +234,12 @@ async def _run(
         env["PATH"] = VENV_BIN + os.pathsep + env.get("PATH", "")
         env["VIRTUAL_ENV"] = os.path.dirname(VENV_BIN)
 
-    before = _snapshot(cwd)
     started = time.time()
+    # 하위 프로세스까지 한꺼번에 종료할 수 있도록 새 프로세스 그룹으로 띄운다.
+    group = (
+        {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+        if os.name == "nt" else {"start_new_session": True}
+    )
     proc = await asyncio.create_subprocess_exec(
         *args,
         cwd=cwd,
@@ -192,23 +247,21 @@ async def _run(
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
+        **group,
     )
     try:
         stdout, stderr = await asyncio.wait_for(
             proc.communicate(body.encode("utf-8")), timeout=timeout
         )
     except asyncio.TimeoutError:
-        proc.kill()
-        await proc.wait()
+        await _kill_tree(proc)
         return {
             "is_error": True,
-            "error": f"{timeout}초 안에 끝나지 않아 중단했습니다. 일부 파일이 바뀌었을 수 있습니다.",
-            "file_changes": _diff(before, _snapshot(cwd)),
+            "error": f"{timeout}초 안에 끝나지 않아 중단했습니다. 일부 파일이 바뀌었을 수 있으니 git status로 확인하세요.",
         }
 
     out_text = stdout.decode("utf-8", errors="replace").strip()
     err_text = stderr.decode("utf-8", errors="replace").strip()
-    changes = _diff(before, _snapshot(cwd))
     try:
         data = json.loads(out_text)
     except json.JSONDecodeError:
@@ -218,7 +271,6 @@ async def _run(
             "exit_code": proc.returncode,
             "stdout": out_text[-4000:],
             "stderr": err_text[-4000:],
-            "file_changes": changes,
         }
 
     result = {
@@ -227,14 +279,11 @@ async def _run(
         "model": model,
         "result": data.get("result"),
         "session_id": data.get("session_id"),
-        "file_changes": changes,
         "elapsed_sec": round(time.time() - started),
         "num_turns": data.get("num_turns"),
         "total_cost_usd": data.get("total_cost_usd"),
         "permission_denials": data.get("permission_denials") or [],
     }
-    if profile == "read" and changes and any(changes.values()):
-        result["warning"] = "읽기 도구인데 작업 폴더의 파일이 바뀌었습니다. file_changes를 확인하세요."
     if err_text and result["is_error"]:
         result["stderr"] = err_text[-4000:]
     return result
