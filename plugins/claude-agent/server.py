@@ -40,7 +40,13 @@ import time
 
 from mcp.server.mcpserver import MCPServer
 
-mcp = MCPServer("claude-agent")
+mcp = MCPServer(
+    "claude-agent",
+    instructions=(
+        "Claude 도구의 쓰임새·분장표·모델 선택은 claude-agent 플러그인의 work-division 스킬(SKILL.md)에 있다. "
+        "플러그인의 .md 파일은 UTF-8이다. Windows PowerShell에서는 Get-Content -Encoding UTF8로 읽는다."
+    ),
+)
 
 PROFILES = {
     "read": {
